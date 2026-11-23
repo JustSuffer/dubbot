@@ -75,6 +75,22 @@ uv pip install -r requirements.txt
 
 ---
 
+## Web Studio UI (Interactive Web Interface)
+
+Dubbot includes an interactive, **100% local Web Studio** featuring drag-and-drop video uploads, instant previews, sample library, multi-language selection, live 6-stage progress tracking (Server-Sent Events), real-time terminal logs, synchronized side-by-side video comparison player, and one-click downloads:
+
+```bash
+# Launch via dedicated web runner:
+python run_web.py
+
+# Or launch via main CLI flag:
+python main.py --web
+```
+
+Once started, open `http://127.0.0.1:5000` in your browser.
+
+---
+
 ## CLI Usage
 
 Run `main.py` directly from the terminal:

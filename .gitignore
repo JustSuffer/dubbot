@@ -29,3 +29,8 @@ build/
 *.egg-info/
 .idea/
 .vscode/
+
+# Web App Uploads & Generated Outputs
+web_uploads/
+web_outputs/
+

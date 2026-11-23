@@ -12,7 +12,7 @@ import shutil
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 from dubbot.aligner import AudioAligner
 from dubbot.audio_extractor import AudioExtractor
@@ -67,6 +67,7 @@ class DubbingPipeline:
         source_lang: Optional[str] = None,
         output_video_path: Optional[str | Path] = None,
         speaker_wav: Optional[str | Path] = None,
+        progress_callback: Optional[Callable[[int, int, str, float], None]] = None,
     ) -> Dict[str, Any]:
         """
         Execute the full dubbing pipeline on the input video.
@@ -119,6 +120,8 @@ class DubbingPipeline:
             # ---------------------------------------------------------
             # Stage 1: Audio Extraction
             # ---------------------------------------------------------
+            if progress_callback:
+                progress_callback(1, 6, "Orijinal ses ayrıştırılıyor...", 0.15)
             logger.info("[Stage 1/6] Extracting 16kHz audio from video...")
             extracted_wav = work_dir / "original_audio.wav"
             self.extractor.extract(video_file, extracted_wav, overwrite=True)
@@ -128,6 +131,8 @@ class DubbingPipeline:
             # ---------------------------------------------------------
             # Stage 2: Transcription & Timestamps
             # ---------------------------------------------------------
+            if progress_callback:
+                progress_callback(2, 6, "Konuşmalar metne dökülüyor ve zaman damgaları alınıyor...", 0.35)
             logger.info("[Stage 2/6] Transcribing speech with timestamps...")
             segments = self.transcriber.transcribe(
                 extracted_wav,
@@ -152,6 +157,8 @@ class DubbingPipeline:
             else:
                 detected_src = self.transcriber.last_detected_language or "en"
 
+            if progress_callback:
+                progress_callback(3, 6, f"Metinler '{target_lang}' diline çevriliyor...", 0.50)
             logger.info("Translating %d segments from '%s' to '%s'...", len(segments), detected_src, target_lang)
             translated_segments = self.translator.translate_segments(
                 segments,
@@ -166,6 +173,8 @@ class DubbingPipeline:
             # ---------------------------------------------------------
             # Stage 4: Voice Synthesis (TTS & Voice Cloning)
             # ---------------------------------------------------------
+            if progress_callback:
+                progress_callback(4, 6, "Orijinal ses klonlanarak hedef dilde seslendiriliyor (XTTSv2)...", 0.75)
             logger.info("[Stage 4/6] Synthesizing cloned speech via Coqui XTTSv2...")
             ref_speaker = Path(speaker_wav).resolve() if speaker_wav else extracted_wav
             tts_dir = work_dir / "tts_clips"
@@ -179,6 +188,8 @@ class DubbingPipeline:
             # ---------------------------------------------------------
             # Stage 5: Audio Synchronization (Time-stretching)
             # ---------------------------------------------------------
+            if progress_callback:
+                progress_callback(5, 6, "Ses süreleri orijinal konuşma pencerelerine uyarlanıyor...", 0.88)
             logger.info("[Stage 5/6] Aligning and time-stretching audio segments...")
             aligned_dir = work_dir / "aligned_clips"
             aligned_segments = self.aligner.align_segments(
@@ -189,6 +200,8 @@ class DubbingPipeline:
             # ---------------------------------------------------------
             # Stage 6: Audio Assembly & Video Muxing
             # ---------------------------------------------------------
+            if progress_callback:
+                progress_callback(6, 6, "Dublajlı ses montajlanıyor ve videoyla birleştiriliyor...", 0.95)
             logger.info("[Stage 6/6] Assembling full audio track and muxing into video...")
             master_dubbed_wav = work_dir / "master_dubbed_audio.wav"
             self.muxer.assemble_audio(
@@ -205,6 +218,8 @@ class DubbingPipeline:
             )
 
             elapsed = time.time() - start_time
+            if progress_callback:
+                progress_callback(6, 6, "Dublaj işlemi başarıyla tamamlandı!", 1.0)
             logger.info("==================================================")
             logger.info("AI DUBLAJ ISLEMI BASARIYLA TAMAMLANDI!")
             logger.info("Cikti Videosu : %s", final_video)

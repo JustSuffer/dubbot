@@ -50,6 +50,17 @@ def parse_args():
         help="Show program's version number and exit",
     )
     parser.add_argument(
+        "--web",
+        action="store_true",
+        help="Launch the interactive Web Studio UI in your browser",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=5000,
+        help="Port for the Web Studio UI (when --web is enabled)",
+    )
+    parser.add_argument(
         "--list-languages",
         action="store_true",
         help="List all supported target languages for zero-shot voice cloning",
@@ -133,6 +144,33 @@ def parse_args():
 def main():
     args = parse_args()
     setup_logging(args.verbose)
+
+    if args.web:
+        import threading
+        import time
+        import webbrowser
+        from dubbot.web import create_app
+
+        url = f"http://127.0.0.1:{args.port}"
+        print("\n" + "=" * 62)
+        print("  🚀 DUBBOT AI - 100% YEREL VIDEO DUBLAJ WEB STÜDYOSU")
+        print("=" * 62)
+        print(f"  Web Arayüzü  : {url}")
+        print(f"  Hızlandırıcı : {args.device.upper()}")
+        print(f"  Whisper      : {args.whisper_model}")
+        print("=" * 62 + "\n")
+
+        def open_browser():
+            time.sleep(1.2)
+            try:
+                webbrowser.open_new_tab(url)
+            except Exception:
+                pass
+
+        threading.Thread(target=open_browser, daemon=True).start()
+        app = create_app(device=args.device, whisper_model=args.whisper_model)
+        app.run(host="0.0.0.0", port=args.port, debug=False, use_reloader=False)
+        return
     
     if args.list_languages:
         from dubbot.synthesizer import XTTS_LANGUAGES

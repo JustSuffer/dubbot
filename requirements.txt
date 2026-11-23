@@ -28,3 +28,7 @@ pyarabic>=0.6.15
 # Utilities
 tqdm>=4.66.0
 
+# Web Application UI (100% Local Studio)
+Flask>=3.0.0
+
+

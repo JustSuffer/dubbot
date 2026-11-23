@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubbot AI - 100% Yerel Video Dublaj Stüdyosu</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <!-- Background Animated Gradient Orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <!-- Navigation Header -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="url(#logo-grad)"/>
+                        <path d="M7 10v4h2v-4H7zm8 0v4h2v-4h-2z" fill="url(#logo-grad)" opacity="0.7"/>
+                        <defs>
+                            <linearGradient id="logo-grad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#6366F1"/>
+                                <stop offset="0.5" stop-color="#8B5CF6"/>
+                                <stop offset="1" stop-color="#EC4899"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">Dubbot <span class="badge-ai">AI</span></span>
+                    <span class="brand-subtitle">100% Yerel Video Dublaj Stüdyosu</span>
+                </div>
+            </div>
+
+            <div class="header-badges">
+                <span class="status-pill status-ready">
+                    <span class="status-dot"></span> %100 Çevrimdışı & Güvenli
+                </span>
+                <span class="tech-pill">RTX CUDA Hızlandırmalı</span>
+                <span class="tech-pill">Sıfır Bulut / API Ücreti Yok</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Studio Content -->
+    <main class="studio-main">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <h1 class="hero-title">Herhangi Bir Videoyu <span class="gradient-text">Orijinal Sesiyle</span> İstediğiniz Dile Çevirin</h1>
+            <p class="hero-desc">
+                Videolarınızı 17 farklı dünya diline, konuşmacının kendi ses tonunu ve duygusunu 
+                <strong>sıfır örnekli ses klonlama (XTTSv2)</strong> ve <strong>milisaniyelik zaman eşleme</strong> ile aktarın.
+            </p>
+        </section>
+
+        <!-- Studio Grid -->
+        <div class="studio-layout">
+            <!-- Left Panel: Configuration & Input -->
+            <div class="panel config-panel">
+                <!-- Step 1: Video Selection -->
+                <div class="card step-card">
+                    <div class="step-header">
+                        <span class="step-number">1</span>
+                        <div>
+                            <h2 class="step-title">Video Seçin</h2>
+                            <p class="step-desc">Kendi videonuzu yükleyin veya hazır örneklerden birini seçin</p>
+                        </div>
+                    </div>
+
+                    <!-- Input Mode Tabs -->
+                    <div class="tab-group">
+                        <button class="tab-btn active" id="tabUploadBtn" type="button">📤 Video Yükle</button>
+                        <button class="tab-btn" id="tabSampleBtn" type="button">🎬 Hazır Örnekler</button>
+                    </div>
+
+                    <!-- Tab Content 1: Upload Zone -->
+                    <div class="tab-pane active" id="paneUpload">
+                        <div class="drop-zone" id="dropZone">
+                            <input type="file" id="videoFileInput" accept="video/mp4,video/mkv,video/webm,video/quicktime" hidden>
+                            <div class="drop-zone-content">
+                                <div class="upload-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                </div>
+                                <p class="drop-text">Videoyu buraya sürükleyin veya <span class="browse-link">gözatın</span></p>
+                                <span class="drop-subtext">MP4, MKV, MOV (Maks. 500 MB)</span>
+                            </div>
+                        </div>
+
+                        <!-- Selected File Preview Bar -->
+                        <div class="selected-file-card" id="selectedFileCard" style="display: none;">
+                            <div class="file-info-col">
+                                <span class="file-name" id="selectedFileName">video.mp4</span>
+                                <span class="file-size" id="selectedFileSize">0.0 MB</span>
+                            </div>
+                            <button class="btn-remove-file" id="btnRemoveFile" title="Dosyayı kaldır">&times;</button>
+                        </div>
+                    </div>
+
+                    <!-- Tab Content 2: Sample Library -->
+                    <div class="tab-pane" id="paneSample" style="display: none;">
+                        <div class="sample-grid" id="sampleGrid">
+                            <div class="sample-loading">Örnek videolar taranıyor...</div>
+                        </div>
+                    </div>
+
+                    <!-- Video Preview Player (Compact) -->
+                    <div class="compact-preview" id="compactPreviewContainer" style="display: none;">
+                        <div class="preview-header">
+                            <span>Giriş Videosu Önizleme</span>
+                            <span class="preview-badge" id="previewDurationBadge">00:00</span>
+                        </div>
+                        <video id="inputVideoPreview" controls playsinline></video>
+                    </div>
+                </div>
+
+                <!-- Step 2: Target Language Selection -->
+                <div class="card step-card">
+                    <div class="step-header">
+                        <span class="step-number">2</span>
+                        <div>
+                            <h2 class="step-title">Hedef Dil Seçin</h2>
+                            <p class="step-desc">Ses klonlama ile çevrilecek hedef dili belirleyin</p>
+                        </div>
+                        <div class="multi-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="multiLangToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-label">Çoklu Dil</span>
+                        </div>
+                    </div>
+
+                    <!-- Search & Selected Pills -->
+                    <div class="lang-search-wrapper">
+                        <input type="text" id="langSearchInput" class="lang-search" placeholder="Dil ara... (ör. japonca, çince, english)">
+                    </div>
+
+                    <!-- Selected Target Languages Banner -->
+                    <div class="selected-targets-bar" id="selectedTargetsBar">
+                        <span class="selected-label">Seçilen:</span>
+                        <div class="target-chips" id="targetChips">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Language Grid -->
+                    <div class="language-grid" id="languageGrid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Step 3: Advanced Settings (Collapsible) -->
+                <div class="card step-card collapsible-card">
+                    <div class="collapsible-header" id="advancedToggle">
+                        <div class="step-header" style="margin-bottom: 0;">
+                            <span class="step-number">3</span>
+                            <div>
+                                <h2 class="step-title">Gelişmiş Ayarlar</h2>
+                                <p class="step-desc">Model boyutu, ses kalitesi ve kaynak dil</p>
+                            </div>
+                        </div>
+                        <span class="collapse-icon">▼</span>
+                    </div>
+
+                    <div class="collapsible-body" id="advancedBody" style="display: none;">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="sourceLangSelect">Kaynak Konuşma Dili:</label>
+                                <select id="sourceLangSelect" class="form-select">
+                                    <option value="auto" selected>🌐 Otomatik Tespit (Auto-Detect)</option>
+                                    <option value="tr">🇹🇷 Türkçe (tr)</option>
+                                    <option value="en">🇬🇧 İngilizce (en)</option>
+                                    <option value="es">🇪🇸 İspanyolca (es)</option>
+                                    <option value="fr">🇫🇷 Fransızca (fr)</option>
+                                    <option value="de">🇩🇪 Almanca (de)</option>
+                                    <option value="ru">🇷🇺 Rusça (ru)</option>
+                                    <option value="zh">🇨🇳 Çince (zh)</option>
+                                    <option value="ja">🇯🇵 Japonca (ja)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="whisperModelSelect">Whisper Modeli (Konuşma Tanıma):</label>
+                                <select id="whisperModelSelect" class="form-select">
+                                    <option value="tiny">⚡ Tiny (Çok Hızlı, Düşük VRAM)</option>
+                                    <option value="base" selected>⚖️ Base (Dengeli & Önerilen)</option>
+                                    <option value="small">🎯 Small (Yüksek Doğruluk)</option>
+                                    <option value="medium">💎 Medium (Maksimum Hassasiyet)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="audioCodecSelect">Çıktı Ses Codec'i:</label>
+                                <select id="audioCodecSelect" class="form-select">
+                                    <option value="aac" selected>AAC (Standart & Kristal Netliğinde)</option>
+                                    <option value="mp3">MP3 (Geniş Web/Cihaz Uyumluluğu)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="speakerWavInput">Özel Referans Ses (Opsiyonel WAV):</label>
+                                <input type="file" id="speakerWavInput" accept="audio/wav,audio/mp3,audio/x-wav" class="form-file">
+                                <small class="form-hint">Boş bırakırsanız konuşmacının sesi doğrudan videodan klonlanır.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="button" class="btn-start-dubbing" id="btnStartDubbing">
+                    <span class="btn-icon">🎙️</span>
+                    <span class="btn-text">Yapay Zeka Dublajını Başlat</span>
+                    <span class="btn-spinner" style="display: none;"></span>
+                </button>
+            </div>
+
+            <!-- Right Panel: Live Progress & Video Player -->
+            <div class="panel result-panel">
+                <!-- Welcome Placeholder State -->
+                <div class="card empty-state-card" id="emptyStateCard">
+                    <div class="empty-state-art">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                            <line x1="8" y1="21" x2="16" y2="21"></line>
+                            <line x1="12" y1="17" x2="12" y2="21"></line>
+                            <polygon points="10 8 16 10 10 12 10 8" fill="currentColor" opacity="0.3"></polygon>
+                        </svg>
+                    </div>
+                    <h3>Dublaj Stüdyosu Hazır</h3>
+                    <p>Sol taraftan bir video yükleyin, hedef dili seçin ve "Başlat" butonuna tıklayın. Gerçek zamanlı işlem ilerlemesi ve sonuç videosu burada görüntülenecektir.</p>
+                </div>
+
+                <!-- Live Progress Card -->
+                <div class="card progress-card" id="progressCard" style="display: none;">
+                    <div class="progress-card-header">
+                        <div class="progress-title-col">
+                            <h2 class="card-title">Dublaj İşlemi Sürüyor</h2>
+                            <span class="progress-current-step" id="progressStatusText">İşlem başlatılıyor...</span>
+                        </div>
+                        <div class="progress-pct-badge" id="progressPercentBadge">0%</div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- 6-Stage Stepper -->
+                    <div class="stepper-grid">
+                        <div class="step-node" id="stepNode1">
+                            <div class="node-icon">🎵</div>
+                            <div class="node-info">
+                                <span class="node-num">1. Aşama</span>
+                                <span class="node-name">Ses Ayrıştırma</span>
+                            </div>
+                        </div>
+                        <div class="step-node" id="stepNode2">
+                            <div class="node-icon">📝</div>
+                            <div class="node-info">
+                                <span class="node-num">2. Aşama</span>
+                                <span class="node-name">Whisper Deşifre</span>
+                            </div>
+                        </div>
+                        <div class="step-node" id="stepNode3">
+                            <div class="node-icon">🌐</div>
+                            <div class="node-info">
+                                <span class="node-num">3. Aşama</span>
+                                <span class="node-name">Nöral Çeviri</span>
+                            </div>
+                        </div>
+                        <div class="step-node" id="stepNode4">
+                            <div class="node-icon">🎙️</div>
+                            <div class="node-info">
+                                <span class="node-num">4. Aşama</span>
+                                <span class="node-name">Ses Klonlama</span>
+                            </div>
+                        </div>
+                        <div class="step-node" id="stepNode5">
+                            <div class="node-icon">⏱️</div>
+                            <div class="node-info">
+                                <span class="node-num">5. Aşama</span>
+                                <span class="node-name">Zaman Eşleme</span>
+                            </div>
+                        </div>
+                        <div class="step-node" id="stepNode6">
+                            <div class="node-icon">🎬</div>
+                            <div class="node-info">
+                                <span class="node-num">6. Aşama</span>
+                                <span class="node-name">Video Montajı</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Live Terminal Output Collapsible -->
+                    <div class="terminal-wrapper">
+                        <div class="terminal-header" id="terminalToggle">
+                            <span>Canlı Konsol Kayıtları (Log Stream)</span>
+                            <span class="terminal-arrow">▼</span>
+                        </div>
+                        <div class="terminal-body" id="terminalBody">
+                            <pre class="terminal-code" id="terminalOutput">Dublaj motoru başlatılıyor...</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Finished Results Section -->
+                <div class="card result-card" id="resultCard" style="display: none;">
+                    <div class="result-header">
+                        <div class="result-badge-col">
+                            <span class="success-pill">✓ Dublaj Başarıyla Tamamlandı!</span>
+                            <h2 class="card-title" id="resultVideoTitle">Dublajlı Video Hazır</h2>
+                        </div>
+                        <div class="result-stats" id="resultStats">
+                            <span class="stat-pill" id="statElapsed">⏱️ 0s</span>
+                            <span class="stat-pill" id="statSegments">🗣️ 0 Parça</span>
+                        </div>
+                    </div>
+
+                    <!-- Output Language Selector (If multiple languages dubbed) -->
+                    <div class="output-lang-tabs" id="outputLangTabs" style="display: none;">
+                        <!-- Buttons for each output language -->
+                    </div>
+
+                    <!-- Video Comparison Studio Player -->
+                    <div class="player-comparison-grid">
+                        <!-- Left: Original Video -->
+                        <div class="video-container">
+                            <div class="video-player-label">
+                                <span>Orijinal Video</span>
+                                <span class="lang-tag" id="labelOrigLang">Kaynak</span>
+                            </div>
+                            <div class="video-frame">
+                                <video id="playerOriginal" controls playsinline preload="metadata"></video>
+                            </div>
+                        </div>
+
+                        <!-- Right: Dubbed Video -->
+                        <div class="video-container">
+                            <div class="video-player-label">
+                                <span>Dublajlı Video</span>
+                                <span class="lang-tag target-tag" id="labelDubbedLang">Hedef</span>
+                            </div>
+                            <div class="video-frame">
+                                <video id="playerDubbed" controls playsinline preload="metadata"></video>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Synchronized Playback Control Bar -->
+                    <div class="playback-toolbar">
+                        <button class="tool-btn" id="btnSyncPlay" type="button">
+                            <span class="icon">⏯️</span> İki Videoyu Senkronize Çal / Durdur
+                        </button>
+                        <button class="tool-btn" id="btnSyncSeekStart" type="button">
+                            <span class="icon">⏮️</span> Başa Al
+                        </button>
+                    </div>
+
+                    <!-- Action Downloads Bar -->
+                    <div class="download-actions-grid">
+                        <a id="btnDownloadVideo" class="btn-action-primary" href="#" download>
+                            <span class="icon">📥</span> Dublajlı Videoyu İndir (.mp4)
+                        </a>
+                        <a id="btnDownloadReport" class="btn-action-secondary" href="#" download>
+                            <span class="icon">📄</span> Çeviri Raporunu İndir (.json)
+                        </a>
+                    </div>
+
+                    <!-- Interactive Transcript / Dialogue Segments Table -->
+                    <div class="transcript-section">
+                        <h3 class="transcript-title">Zaman Damgalı Diyalog & Çeviri Akışı</h3>
+                        <div class="transcript-table-container">
+                            <table class="transcript-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 15%;">Zaman</th>
+                                        <th style="width: 42%;">Orijinal Konuşma</th>
+                                        <th style="width: 43%;">Dublaj Metni</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="transcriptTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Tasks History -->
+                <div class="card history-card" id="historyCard">
+                    <div class="history-header">
+                        <h2 class="card-title">Son Yapılan Dublajlar</h2>
+                        <button class="btn-refresh-history" id="btnRefreshHistory" title="Yenile">🔄</button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <div class="history-empty">Henüz kaydedilmiş dublaj görevi yok.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <p>Dubbot AI &bull; 100% Yerel, Açık Kaynaklı Yapay Zeka Video Dublaj Motoru &bull; Coqui XTTSv2, Faster-Whisper, NLLB-200, FFmpeg</p>
+    </footer>
+
+    <!-- Frontend Script -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
