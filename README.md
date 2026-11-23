@@ -1,3 +1,14 @@
+---
+title: Dubbot AI Video Dubbing Studio
+emoji: 🎙️
+colorFrom: indigo
+colorTo: purple
+sdk: docker
+app_port: 7860
+pinned: false
+license: mit
+---
+
 # Dubbot - 100% Local AI Video Dubbing Bot
 
 An end-to-end, free, open-source, and **100% local** AI dubbing pipeline. **Zero cloud APIs**, zero subscription fees, and complete privacy.

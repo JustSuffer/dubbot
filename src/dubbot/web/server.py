@@ -143,6 +143,17 @@ def create_app(
     )
 
     # -------------------------------------------------------------
+    # CORS & Security Headers
+    # -------------------------------------------------------------
+    @app.after_request
+    def add_cors_headers(response: Response) -> Response:
+        response.headers["Access-Control-Allow-Origin"] = "*"
+        response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Range"
+        response.headers["Access-Control-Expose-Headers"] = "Content-Range, Accept-Ranges, Content-Length"
+        return response
+
+    # -------------------------------------------------------------
     # Pages
     # -------------------------------------------------------------
     @app.route("/")

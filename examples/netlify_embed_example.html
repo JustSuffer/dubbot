@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dubbot AI - Video Dublaj Stüdyosu (Netlify Embed)</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #0a0c10;
+            color: #f3f4f6;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 16px 24px;
+            background: rgba(17, 20, 28, 0.9);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .brand {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .brand span { color: #818cf8; }
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: calc(100vh - 65px);
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">Dubbot <span>AI</span> Studio</div>
+        <div class="badge">100% Ücretsiz Bulut Motoru</div>
+    </header>
+    <main>
+        <!-- Hugging Face Space URL'nizi buraya yazın: -->
+        <iframe 
+            src="https://huggingface.co/spaces/KULLANICI_ADINIZ/dubbot" 
+            allow="accelerometer; autoplay; camera; microphone; clipboard-write"
+            loading="lazy">
+        </iframe>
+    </main>
+</body>
+</html>
