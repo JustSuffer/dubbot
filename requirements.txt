@@ -30,7 +30,6 @@ tqdm>=4.66.0
 
 # Web Application UI (100% Local Studio & Hugging Face Spaces)
 Flask>=3.0.0
-gradio<5.0
 
 
 
