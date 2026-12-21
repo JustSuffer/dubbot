@@ -17,10 +17,22 @@ from typing import Any, Dict, List, Optional, Tuple
 # Add src to Python path
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
+# IMPORTANT: `spaces` must be imported before `torch` or any CUDA-related package on ZeroGPU.
+try:
+    import spaces
+except ImportError:
+    spaces = None
+
 import gradio as gr
 import torch
 from dubbot.pipeline import DubbingPipeline
 from dubbot.synthesizer import XTTS_LANGUAGES
+
+if spaces is not None:
+    _gpu_decorator = spaces.GPU(duration=120)
+else:
+    def _gpu_decorator(fn):
+        return fn
 
 # Language catalog with flags and dual naming
 LANGUAGE_CHOICES = [
@@ -43,23 +55,24 @@ LANGUAGE_CHOICES = [
     ("🇮🇳 Hintçe (hi)", "hintçe"),
 ]
 
-# Pipeline caching
+# Pipeline caching (device resolved lazily inside GPU worker to avoid early CUDA init)
 _PIPELINE_CACHE: Dict[str, DubbingPipeline] = {}
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def get_pipeline(whisper_model: str, audio_codec: str) -> DubbingPipeline:
-    key = f"{whisper_model}_{audio_codec}_{DEVICE}"
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    key = f"{whisper_model}_{audio_codec}_{device}"
     if key not in _PIPELINE_CACHE:
         _PIPELINE_CACHE[key] = DubbingPipeline(
             whisper_model=whisper_model,
-            device=DEVICE,
+            device=device,
             audio_codec=audio_codec,
             keep_temp=False,
         )
     return _PIPELINE_CACHE[key]
 
 
+@_gpu_decorator
 def dub_video(
     video_path: Optional[str],
     target_lang: str,
@@ -157,7 +170,7 @@ with gr.Blocks(**_blocks_kwargs) as demo:
                 )
                 whisper_model = gr.Dropdown(
                     choices=[("⚡ Tiny (Hızlı, CPU için ideal)", "tiny"), ("⚖️ Base (Önerilen)", "base"), ("🎯 Small", "small")],
-                    value="tiny" if DEVICE == "cpu" else "base",
+                    value="base",
                     label="Whisper Modeli",
                 )
                 audio_codec = gr.Radio(
