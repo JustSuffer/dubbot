@@ -6,6 +6,7 @@ Runs 100% locally or on Hugging Face Spaces (Free CPU or GPU tier).
 
 from __future__ import annotations
 
+import inspect
 import os
 import sys
 import tempfile
@@ -111,19 +112,24 @@ def dub_video(
         return None, None, f"❌ Hata: {exc}"
 
 
+_THEME = gr.themes.Soft(
+    primary_hue="indigo",
+    secondary_hue="purple",
+    neutral_hue="slate",
+)
+_CSS = """
+.container { max-width: 1200px; margin: auto; }
+.badge-ai { background: linear-gradient(135deg, #6366f1, #ec4899); color: white; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; }
+"""
+_BLOCKS_SUPPORTS_THEME = "theme" in inspect.signature(gr.Blocks.__init__).parameters
+
 # Build Gradio UI
-with gr.Blocks(
-    title="Dubbot AI - Video Dublaj Stüdyosu",
-    theme=gr.themes.Soft(
-        primary_hue="indigo",
-        secondary_hue="purple",
-        neutral_hue="slate",
-    ),
-    css="""
-    .container { max-width: 1200px; margin: auto; }
-    .badge-ai { background: linear-gradient(135deg, #6366f1, #ec4899); color: white; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: bold; }
-    """,
-) as demo:
+_blocks_kwargs: Dict[str, Any] = {"title": "Dubbot AI - Video Dublaj Stüdyosu"}
+if _BLOCKS_SUPPORTS_THEME:
+    _blocks_kwargs["theme"] = _THEME
+    _blocks_kwargs["css"] = _CSS
+
+with gr.Blocks(**_blocks_kwargs) as demo:
     gr.Markdown(
         """
         # 🎙️ Dubbot AI - Video Dublaj Stüdyosu
@@ -184,4 +190,12 @@ with gr.Blocks(
         )
 
 if __name__ == "__main__":
-    demo.queue().launch(server_name="0.0.0.0", server_port=7860, show_error=True)
+    _launch_kwargs: Dict[str, Any] = {
+        "server_name": "0.0.0.0",
+        "server_port": 7860,
+        "show_error": True,
+    }
+    if not _BLOCKS_SUPPORTS_THEME and "theme" in inspect.signature(demo.launch).parameters:
+        _launch_kwargs["theme"] = _THEME
+        _launch_kwargs["css"] = _CSS
+    demo.queue().launch(**_launch_kwargs)
