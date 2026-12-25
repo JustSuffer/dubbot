@@ -70,44 +70,100 @@ class Transcriber:
 
         return resolved_device, resolved_compute
 
+    def _create_model(self, device: str, compute_type: str):
+        """Instantiate a faster-whisper WhisperModel for the given device."""
+        from faster_whisper import WhisperModel
+
+        logger.info(
+            "Loading faster-whisper model '%s' on %s (%s)...",
+            self.model_size, device, compute_type,
+        )
+        return WhisperModel(
+            self.model_size,
+            device=device,
+            compute_type=compute_type,
+            cpu_threads=self.cpu_threads,
+        )
+
     @property
     def model(self):
         """Lazy loader for the WhisperModel to avoid heavy startup penalty."""
         if self._model is None:
             try:
-                from faster_whisper import WhisperModel
+                from faster_whisper import WhisperModel  # noqa: F401
             except ImportError as err:
                 raise ImportError(
                     "faster-whisper is not installed. Please install it using 'pip install faster-whisper'."
                 ) from err
 
-            logger.info(
-                "Loading faster-whisper model '%s' on %s (%s)...",
-                self.model_size, self.device, self.compute_type
-            )
             try:
-                self._model = WhisperModel(
-                    self.model_size,
-                    device=self.device,
-                    compute_type=self.compute_type,
-                    cpu_threads=self.cpu_threads,
-                )
+                self._model = self._create_model(self.device, self.compute_type)
             except Exception as e:
-                # If CUDA failed (e.g. cuDNN missing), fallback to CPU
+                # If CUDA failed (e.g. cuDNN/cuBLAS missing), fallback to CPU
                 if self.device == "cuda":
                     logger.warning("Failed to initialize on CUDA (%s). Falling back to CPU...", e)
                     self.device = "cpu"
                     self.compute_type = "int8"
-                    self._model = WhisperModel(
-                        self.model_size,
-                        device=self.device,
-                        compute_type=self.compute_type,
-                        cpu_threads=self.cpu_threads,
-                    )
+                    self._model = self._create_model(self.device, self.compute_type)
                 else:
                     raise TranscriptionError(f"Could not load faster-whisper model: {e}") from e
 
         return self._model
+
+    def _run_transcribe(
+        self,
+        path: Path,
+        language: Optional[str],
+        vad_filter: bool,
+        word_timestamps: bool,
+    ) -> List[Dict[str, Any]]:
+        """Execute Whisper inference and materialize all segments."""
+        segments_generator, info = self.model.transcribe(
+            str(path),
+            language=language,
+            vad_filter=vad_filter,
+            word_timestamps=word_timestamps,
+            beam_size=5,
+        )
+
+        self.last_detected_language = info.language
+
+        logger.info(
+            "Detected language: '%s' (probability: %.2f%%), duration: %.2fs",
+            info.language,
+            info.language_probability * 100,
+            info.duration,
+        )
+
+        results: List[Dict[str, Any]] = []
+        for seg in segments_generator:
+            text = seg.text.strip()
+            if not text:
+                continue
+
+            segment_data: Dict[str, Any] = {
+                "id": seg.id,
+                "start": round(seg.start, 3),
+                "end": round(seg.end, 3),
+                "text": text,
+            }
+
+            if word_timestamps and seg.words:
+                segment_data["words"] = [
+                    {
+                        "word": w.word.strip(),
+                        "start": round(w.start, 3),
+                        "end": round(w.end, 3),
+                        "probability": round(w.probability, 3),
+                    }
+                    for w in seg.words
+                    if w.word.strip()
+                ]
+
+            results.append(segment_data)
+
+        logger.info("Transcription complete: extracted %d segments", len(results))
+        return results
 
     def transcribe(
         self,
@@ -150,52 +206,18 @@ class Transcriber:
         logger.info("Transcribing audio: %s (language=%s, VAD=%s)", path.name, language or "auto", vad_filter)
 
         try:
-            segments_generator, info = self.model.transcribe(
-                str(path),
-                language=language,
-                vad_filter=vad_filter,
-                word_timestamps=word_timestamps,
-                beam_size=5,
-            )
-
-            self.last_detected_language = info.language
-
-            logger.info(
-                "Detected language: '%s' (probability: %.2f%%), duration: %.2fs",
-                info.language,
-                info.language_probability * 100,
-                info.duration,
-            )
-
-            results: List[Dict[str, Any]] = []
-            for seg in segments_generator:
-                text = seg.text.strip()
-                if not text:
-                    continue
-
-                segment_data: Dict[str, Any] = {
-                    "id": seg.id,
-                    "start": round(seg.start, 3),
-                    "end": round(seg.end, 3),
-                    "text": text,
-                }
-
-                if word_timestamps and seg.words:
-                    segment_data["words"] = [
-                        {
-                            "word": w.word.strip(),
-                            "start": round(w.start, 3),
-                            "end": round(w.end, 3),
-                            "probability": round(w.probability, 3),
-                        }
-                        for w in seg.words
-                        if w.word.strip()
-                    ]
-
-                results.append(segment_data)
-
-            logger.info("Transcription complete: extracted %d segments", len(results))
-            return results
-
+            return self._run_transcribe(path, language, vad_filter, word_timestamps)
         except Exception as err:
+            # CTranslate2 often loads libcublas/libcudnn lazily on first transcribe() call rather than in __init__
+            if self.device == "cuda":
+                logger.warning("CUDA transcription failed (%s). Falling back to CPU (int8)...", err)
+                self.device = "cpu"
+                self.compute_type = "int8"
+                self._model = None
+                try:
+                    return self._run_transcribe(path, language, vad_filter, word_timestamps)
+                except Exception as cpu_err:
+                    raise TranscriptionError(
+                        f"Transcription failed for '{path}' even after CPU fallback: {cpu_err}"
+                    ) from cpu_err
             raise TranscriptionError(f"Transcription failed for '{path}': {err}") from err

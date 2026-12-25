@@ -29,7 +29,7 @@ from dubbot.pipeline import DubbingPipeline
 from dubbot.synthesizer import XTTS_LANGUAGES
 
 if spaces is not None:
-    _gpu_decorator = spaces.GPU(duration=120)
+    _gpu_decorator = spaces.GPU(duration=180)
 else:
     def _gpu_decorator(fn):
         return fn
